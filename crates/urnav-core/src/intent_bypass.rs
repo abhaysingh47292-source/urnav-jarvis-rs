@@ -542,7 +542,7 @@ pub fn launch_app(query: &str) -> Result<String, String> {
     #[cfg(target_os = "windows")]
     {
         crate::tools::shell_execute_open(query)?;
-        return Ok(format!("Launched {query}"));
+        Ok(format!("Launched {query}"))
     }
     #[cfg(not(target_os = "windows"))]
     Err(format!("no installed app matching '{query}' found"))

@@ -390,6 +390,7 @@ fn base64_decode(input: &str) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
+#[cfg(target_os = "linux")]
 fn pretty_player_name(raw: &str, artist: &str) -> String {
     let low = raw.to_ascii_lowercase();
     let artist_low = artist.to_ascii_lowercase();
@@ -428,6 +429,7 @@ pub fn title_seed_accent(title: &str) -> [u8; 3] {
     palette[hash % palette.len()]
 }
 
+#[cfg(target_os = "linux")]
 fn extract_dominant_rgb(path: &str) -> Option<[u8; 3]> {
     // Lightweight BMP/PPM fallback without pulling extra image decoding inside urnav-core;
     // real album pixels can also be sampled in urnav-ui via `image`.
@@ -1013,7 +1015,7 @@ pub fn open_path(raw_path: &str) -> Result<String, String> {
                 .spawn()
                 .map_err(|e2| format!("Failed to open {}: {e} / {e2}", path.display()))?;
         }
-        return Ok(format!("Opened {}", path.display()));
+        Ok(format!("Opened {}", path.display()))
     }
     #[cfg(target_os = "macos")]
     let res = Command::new("open").arg(&path).spawn();
@@ -1048,6 +1050,7 @@ pub fn copy_file_to_clipboard(raw_path: &str) -> Result<String, String> {
     if !path.is_file() {
         return Err(format!("File not found: {}", path.display()));
     }
+    #[cfg(not(target_os = "windows"))]
     let uri_list = format!("{}\r\n", file_uri_for_path(&path));
 
     #[cfg(target_os = "linux")]
@@ -1124,7 +1127,7 @@ pub fn open_url(url: &str) -> Result<String, String> {
     #[cfg(target_os = "windows")]
     {
         shell_execute_open(trimmed)?;
-        return Ok(format!("Opened {trimmed}"));
+        Ok(format!("Opened {trimmed}"))
     }
     #[cfg(target_os = "macos")]
     let res = Command::new("open").arg(trimmed).spawn();
