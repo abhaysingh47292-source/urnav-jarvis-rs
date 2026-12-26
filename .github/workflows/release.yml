@@ -1,0 +1,87 @@
+name: Urnav Jarvis v3.2 Dual-OS Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    name: Build Linux (x86_64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install Linux dev dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwayland-dev libx11-dev libxcb1-dev libxkbcommon-dev \
+            libfontconfig1-dev libpipewire-0.3-dev clang pkg-config \
+            libfuse2 file
+      - name: Run unit tests
+        run: cargo test --workspace --lib
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build release binaries (with PipeWire)
+        run: cargo build --release -p urnav-ui -p urnav-config --features urnav-platform-linux/pipewire
+      - name: Package tar.gz & AppDir
+        run: |
+          mkdir -p dist/release
+          tar -czf dist/release/urnav-jarvis-linux-x86_64.tar.gz \
+            -C target/release urnav-ui urnav-config \
+            -C "$GITHUB_WORKSPACE" packaging/linux scripts/install-linux.sh scripts/uninstall-linux.sh README.md .env.example
+          ./packaging/linux/build-appimage.sh || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urnav-jarvis-linux-x86_64
+          path: |
+            target/release/urnav-ui
+            target/release/urnav-config
+            dist/release/urnav-jarvis-linux-x86_64.tar.gz
+            dist/appimage/*.AppImage
+
+  build-windows:
+    name: Build Windows 11 (x86_64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Run unit tests
+        run: cargo test --workspace --lib
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build release binaries
+        run: cargo build --release -p urnav-ui -p urnav-config
+      - name: Package zip & MSI (best effort)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/release | Out-Null
+          Compress-Archive -Force -Path `
+            target/release/urnav-ui.exe, `
+            target/release/urnav-config.exe, `
+            README.md, `
+            .env.example, `
+            scripts/install-windows.ps1, `
+            scripts/uninstall-windows.ps1 `
+            -DestinationPath dist/release/urnav-jarvis-windows-x86_64.zip
+          if (Get-Command wix -ErrorAction SilentlyContinue) {
+            pwsh packaging/windows/build-msi.ps1 -SkipBuild
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urnav-jarvis-windows-x86_64
+          path: |
+            target/release/urnav-ui.exe
+            target/release/urnav-config.exe
+            dist/release/urnav-jarvis-windows-x86_64.zip
+            dist/windows/*.msi
+          if-no-files-found: warn

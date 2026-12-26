@@ -1,0 +1,29 @@
+[package]
+name = "urnav-config"
+description = "Urnav Jarvis v2 standalone Liquid Glass configuration companion app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "urnav-config"
+path = "src/main.rs"
+
+[dependencies]
+urnav-core.workspace = true
+urnav-protocol.workspace = true
+urnav-ui.workspace = true
+serde.workspace = true
+tracing.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+bytemuck.workspace = true
+image.workspace = true
+arboard.workspace = true
+chrono.workspace = true
+tokio.workspace = true

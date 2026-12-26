@@ -1,0 +1,26 @@
+[package]
+name = "urnav-platform-linux"
+description = "Urnav Jarvis v2 Linux automation backend (X11, Wayland portal, AT-SPI, optional PipeWire)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[features]
+default = []
+pipewire = ["dep:pipewire"]
+
+[dependencies]
+urnav-core.workspace = true
+urnav-protocol.workspace = true
+jpeg-encoder = "0.6"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb.workspace = true
+zbus = { version = "5.13", default-features = false, features = ["blocking-api", "async-io"] }
+pipewire = { version = "0.9", optional = true }
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

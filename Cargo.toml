@@ -1,0 +1,79 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/urnav-protocol",
+    "crates/urnav-core",
+    "crates/urnav-platform-linux",
+    "crates/urnav-platform-windows",
+    "crates/urnav-ui",
+    "crates/urnav-config",
+]
+
+[workspace.package]
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+urnav-protocol = { path = "crates/urnav-protocol" }
+urnav-core = { path = "crates/urnav-core" }
+urnav-platform-linux = { path = "crates/urnav-platform-linux" }
+urnav-platform-windows = { path = "crates/urnav-platform-windows" }
+urnav-ui = { path = "crates/urnav-ui" }
+
+# Serialization & config
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+dirs = "7.0"
+tracing = "0.1"
+chrono = { version = "0.4", features = ["serde"] }
+
+# Security, crypto, regex & transport
+regex = { version = "1.13", default-features = false, features = ["std", "unicode", "perf"] }
+fancy-regex = { version = "0.20", default-features = false, features = ["std", "unicode", "perf"] }
+getrandom = "0.4"
+sha2 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+
+# Concurrency & networking
+parking_lot = "0.12"
+crossbeam-channel = "0.5"
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "process"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Graphics, UI & windowing (Atoll Liquid Glass + 120Hz springs)
+wgpu = "24.0"
+winit = "0.30"
+egui = "0.31"
+egui-wgpu = "0.31"
+egui-winit = "0.31"
+bytemuck = { version = "1.25", features = ["derive"] }
+raw-window-handle = "0.6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+arboard = "3.7"
+
+# Linux Wayland/X11
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+smithay-client-toolkit = { version = "0.20", default-features = false, features = ["calloop"] }
+x11rb = { version = "0.13", default-features = false, features = ["composite", "damage", "randr", "xinput", "xtest"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = 3
+
+[profile.dev.package.fancy-regex]
+opt-level = 3
+
+[profile.dev.package.regex-automata]
+opt-level = 3
+
+[profile.dev.package.regex-syntax]
+opt-level = 3

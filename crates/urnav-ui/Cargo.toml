@@ -1,0 +1,42 @@
+[package]
+name = "urnav-ui"
+description = "Urnav Jarvis v2 Atoll-style Liquid Glass Dynamic Island Bar & 120Hz Spring Motion Engine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "urnav-ui"
+path = "src/main.rs"
+
+[dependencies]
+urnav-core.workspace = true
+urnav-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+parking_lot.workspace = true
+crossbeam-channel.workspace = true
+tracing.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+egui.workspace = true
+egui-wgpu.workspace = true
+egui-winit.workspace = true
+bytemuck.workspace = true
+raw-window-handle.workspace = true
+image.workspace = true
+arboard.workspace = true
+tokio.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+urnav-platform-linux.workspace = true
+wayland-client.workspace = true
+wayland-protocols.workspace = true
+wayland-protocols-wlr.workspace = true
+smithay-client-toolkit.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+urnav-platform-windows.workspace = true

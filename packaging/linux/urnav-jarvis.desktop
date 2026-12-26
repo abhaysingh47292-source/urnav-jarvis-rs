@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Urnav Jarvis
+GenericName=Desktop AI Copilot
+Comment=Pure-Rust Dynamic Island desktop agent powered by the Freefall safety engine
+Exec=urnav-ui
+Icon=urnav-jarvis
+Terminal=false
+Categories=Utility;
+StartupWMClass=urnav-jarvis
+StartupNotify=false
+Keywords=ai;copilot;assistant;dynamic island;automation;
+Actions=Settings;Restart;Quit;
+
+[Desktop Action Settings]
+Name=Open Settings
+Exec=urnav-config
+
+[Desktop Action Restart]
+Name=Restart Urnav Jarvis
+Exec=urnav-ui --replace
+
+[Desktop Action Quit]
+Name=Quit Urnav Jarvis
+Exec=pkill -x urnav-ui

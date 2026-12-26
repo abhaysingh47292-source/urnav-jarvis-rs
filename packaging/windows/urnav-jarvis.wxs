@@ -1,0 +1,20 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Urnav Jarvis v2" Manufacturer="Urnav" Version="2.0.0" UpgradeCode="6F1E9D2A-7B3C-4E18-9A41-2C6D8E4F1B90">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Urnav Jarvis v2 is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Urnav Jarvis v2">
+        <Component Id="UrnavUiExe" Guid="*">
+          <File Id="UiBinary" Source="$(var.UiExe)" KeyPath="yes" />
+        </Component>
+        <Component Id="UrnavConfigExe" Guid="*">
+          <File Id="ConfigBinary" Source="$(var.CfgExe)" KeyPath="yes" />
+        </Component>
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Main" Title="Urnav Jarvis v2" Level="1">
+      <ComponentRef Id="UrnavUiExe" />
+      <ComponentRef Id="UrnavConfigExe" />
+    </Feature>
+  </Package>
+</Wix>

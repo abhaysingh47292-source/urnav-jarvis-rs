@@ -1,0 +1,14 @@
+# Secrets — never commit API keys or personal configs
+.env
+.env.*
+!.env.example
+*.key
+config.toml
+!config.example.toml
+
+# Build outputs, logs & generated previews
+target/
+dist/
+snapshots/
+*.tmp
+*.log

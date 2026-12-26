@@ -1,0 +1,49 @@
+name: Urnav Jarvis v2 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Install Linux dev deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwayland-dev libx11-dev libxcb1-dev libxkbcommon-dev libfontconfig1-dev libpipewire-0.3-dev clang pkg-config
+      - name: Test workspace
+        run: cargo test --workspace --lib
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Build release (with PipeWire)
+        run: cargo build --release -p urnav-ui -p urnav-config --features urnav-platform-linux/pipewire
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urnav-jarvis-linux-x64
+          path: |
+            target/release/urnav-ui
+            target/release/urnav-config
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Test workspace
+        run: cargo test --workspace --lib
+      - name: Build release
+        run: cargo build --release -p urnav-ui -p urnav-config
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urnav-jarvis-windows-x64
+          path: |
+            target/release/urnav-ui.exe
+            target/release/urnav-config.exe
