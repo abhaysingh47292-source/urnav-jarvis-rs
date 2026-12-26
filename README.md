@@ -2,6 +2,10 @@
 
 A lightweight, **pure-Rust**, dual-platform desktop AI Dynamic Island for **Linux (Fedora / Wayland / X11)** and **Windows 11** — combining the **Freefall/Skyfall automation & safety engine**, **Atoll Liquid Glass UI** (120Hz spring motion + animated 2-color Edge Lighting), **rotating-vinyl Music Player** (real album art via MPRIS / SMTC), and **Play Any Music** instant YouTube playback.
 
+![Urnav Jarvis v3.2 — Hero Preview](docs/media/urnav_hero.gif)
+
+> **[Watch the full 1080p60 launch commercial (34.8s MP4)](docs/media/urnav_jarvis_commercial_16x9.mp4)**
+
 ---
 
 ## Screenshots & Features
