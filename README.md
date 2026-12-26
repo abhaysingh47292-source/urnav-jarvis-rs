@@ -1,15 +1,68 @@
-# Urnav Jarvis v3.2
+# Urnav Jarvis v3.2 (Rust)
 
-A lightweight, **pure-Rust**, dual-platform desktop AI agent for **Linux (Fedora / Wayland / X11)** and **Windows 11** combining:
+A lightweight, **pure-Rust**, dual-platform desktop AI Dynamic Island for **Linux (Fedora / Wayland / X11)** and **Windows 11** — combining the **Freefall/Skyfall automation & safety engine**, **Atoll Liquid Glass UI** (120Hz spring motion + animated 2-color Edge Lighting), **rotating-vinyl Music Player** (real album art via MPRIS / SMTC), and **Play Any Music** instant YouTube playback.
 
-1. **Freefall/Skyfall Automation Engine & Safety Core** — AT-SPI D-Bus / UIA accessibility trees, X11/Wayland Portal (+ optional PipeWire) & Windows.Graphics.Capture / GDI screen capture, own-window capture exclusion (`WDA_EXCLUDEFROMCAPTURE` on Windows, compositor layer exclusion on Linux), password-manager masking, mutual HMAC-SHA256 owner proof, automatic loopback port fallback (`8765..=8780`), verbatim safety-gate deny rules, and fail-closed consent gates.
-2. **Atoll Liquid Glass UI & 120Hz Spring Motion System** — Analytical SDF `NotchShape` (concave top ears) and `DynamicIslandPillShape`, 6-layer WGSL Liquid Glass shader with **animated 2-color Edge Lighting**, native Linux `zwlr_layer_shell_v1` & Windows 11 DWM Acrylic/rounded-corner overlay (`WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE` + `WM_NCHITTEST` & dynamic `WS_EX_TRANSPARENT` pass-through), dynamic 2-color wallpaper palette extractor, weather particle engine, and zero-stutter hover expand (`80ms`) / leave collapse (`180ms`).
-3. **Urnav Dual-Brain Identity** — Cloud-first (**Groq / Gemini / OpenRouter / OpenAI / Anthropic / Custom**) + local **Ollama (`qwen2.5:1.5b`)** routing, closed-loop Vision Freefall agent, rotating-vinyl Music player (Linux **MPRIS** / Windows **SMTC** with real album cover thumbnails + Core Audio volume/mute), live system telemetry, `Alt+Space` global activation hotkey, and common-sense file/app tools.
+---
+
+## Screenshots & Features
+
+### Home Hub (Emerald Glass)
+![Urnav Jarvis Home Hub — Emerald Glass](docs/screenshots/home-emerald-glass.png)
+*Command bar with Tier-0 0ms intent bypass + multi-provider AI brain (Gemini, Groq, OpenRouter, OpenAI, Anthropic, Ollama), live action feed, embedded music controller, and quick action pills (`LIVE`, `Snip`, `Voice`, `Mute`, `Lock`).*
+
+### Rotating-Vinyl Music Player (Real Album Art + Play Any Music)
+![Urnav Jarvis Rotating-Vinyl Music Player](docs/screenshots/music-vinyl-player.png)
+*Circular UV-rotated album cover disc (`file://`, `https://`, `data:image/...;base64,...`) from Linux **MPRIS** or Windows 11 **SMTC**, Instagram-Stories outer progress ring, ambient color-extracted radial glow, 28-band reactive equalizer, scrubber, play/pause/next/prev transport, and Core Audio / PipeWire volume capsule.*
+
+### Compact States (Dynamic Island Notch & Live Activity Pill)
+| Collapsed Notch | Compact Live Activity Pill |
+| :---: | :---: |
+| ![Collapsed Notch](docs/screenshots/collapsed-notch.png) | ![Compact Live Pill](docs/screenshots/compact-live-pill.png) |
+| *Zero-focus-steal top-center notch (`zwlr_layer_shell_v1` on Linux, `WS_EX_TOPMOST \| WS_EX_TOOLWINDOW \| WS_EX_NOACTIVATE` on Windows 11).* | *Compact live pill for background status, timers, and execution feedback with smooth hover expand (`80ms`) & leave collapse (`180ms`).* |
+
+### Clock, Weather & Live System Telemetry
+| Clock (Obsidian Violet) | Weather (Animated Particles) |
+| :---: | :---: |
+| ![Clock Tab](docs/screenshots/clock-obsidian-violet.png) | ![Weather Tab](docs/screenshots/weather-particles.png) |
+| *Day-progress arc, crisp serif clock, daily focus quote, and 1-click 25m Focus timer.* | *Live weather conditions with animated rain/snow/cloud particles and hourly forecast cards.* |
+
+### System Stats (Midnight Cyan)
+![Live System Stats](docs/screenshots/stats-midnight-cyan.png)
+*Real-time CPU/Memory/GPU radial gauges, 60s CPU history, dual Disk R/W & Network Down/Up graphs, and Top 3 processes (native `/proc` on Linux, native Win32 APIs on Windows 11).*
+
+### Themes, Dynamic Wallpaper Palette & In-App Settings
+| In-App Appearance & Edge Lighting | Warm Cloud-Cream Light Theme | Standalone `urnav-config` App |
+| :---: | :---: | :---: |
+| ![Settings Appearance](docs/screenshots/settings-appearance.png) | ![Warm Cloud-Cream Theme](docs/screenshots/home-warm-cream.png) | ![Standalone Settings App](docs/screenshots/standalone-config.png) |
+| *5 themes, 4 accents, Notch/Pill toggle, Blur/Opacity/Rim/Radius/Speed controls, Edge Lighting, and automatic 2-color desktop wallpaper palette extraction.* | *Light translucent parchment pill aesthetic for bright desktops.* | *Dedicated Liquid Glass companion app sharing `config.toml` with atomic hot-reload.* |
+
+---
+
+## Play Any Music & Instant Media Commands
+
+Type directly into Urnav's command bar (or press `Alt + Space` to open it):
+
+| Command | Action |
+| :--- | :--- |
+| `play <song or artist>` | Resolves and immediately opens the first matching YouTube track (zero API key needed!) |
+| `play <song> on youtube` / `play <song> on yt` | Direct YouTube playback |
+| `open yt music` / `open youtube` / `open spotify web` | Jumps straight to the music web app |
+| `play` / `pause` / `play pause` | Controls active MPRIS (Linux) or SMTC (Windows 11) session |
+| `next` / `prev` | Skip to next or previous track |
+| `volume 50` / `vol up` / `vol down` / `mute` | Adjusts real PipeWire/PulseAudio or Windows Core Audio volume |
+
+---
+
+## All Core Capabilities
+
+1. **Freefall/Skyfall Automation Engine & Safety Core** — AT-SPI D-Bus / UIA accessibility trees, X11/Wayland Portal (+ optional PipeWire) & Windows.Graphics.Capture / silent GDI screen capture, own-window capture exclusion (`WDA_EXCLUDEFROMCAPTURE` on Windows, compositor layer exclusion on Linux), password-manager masking, mutual HMAC-SHA256 owner proof, automatic loopback port fallback (`8765..=8780`), verbatim safety-gate deny rules, and fail-closed consent gates.
+2. **Atoll Liquid Glass UI & 120Hz Spring Motion System** — Analytical SDF `NotchShape` (concave top ears) and `DynamicIslandPillShape`, 6-layer WGSL Liquid Glass shader with **animated 2-color Edge Lighting**, native Linux `zwlr_layer_shell_v1` & Windows 11 DWM Acrylic/rounded-corner overlay (`WM_NCHITTEST` + dynamic `WS_EX_TRANSPARENT` pass-through), and dynamic 2-color wallpaper palette extractor.
+3. **Urnav Dual-Brain Identity** — Cloud-first (**Groq / Gemini / OpenRouter / OpenAI / Anthropic / Custom**) + local **Ollama (`qwen2.5:1.5b`)** routing, closed-loop Vision Freefall agent, tab/window hotkeys (`close tab`, `new tab`, `reopen tab`, `next tab`, `previous tab`, `reload`, `go back`, `go forward`, `close window`), common-sense file/app search (`search_files`, `list_dir`, `open_path`, `copy_file`, `send_whatsapp`), and global `Alt+Space` hotkey.
 
 ## Architecture
 
 ```text
-urnav-jarvis/
+urnav-jarvis-rs/
 ├── crates/urnav-protocol/          # Freefall v1 wire contract (C<->B envelopes & binary framing)
 ├── crates/urnav-core/              # Embedded WS brain, safety gate, dual-brain router, vision agent loop,
 │                                   # intent bypass, Win32/Linux input injection, telemetry, file & web tools
@@ -17,7 +70,8 @@ urnav-jarvis/
 ├── crates/urnav-platform-windows/  # Pure cross-platform modules + #[cfg(windows)] SMTC, Core Audio,
 │                                   # silent GDI capture, UIA, WGC/D3D11, SendInput, EnumWindows, hooks
 ├── crates/urnav-ui/                # Dynamic Island bar (wgpu + WGSL SDF glass + layer_shell / win32_overlay)
-└── crates/urnav-config/            # Standalone companion settings app sharing config.toml (hot-reload)
+├── crates/urnav-config/            # Standalone companion settings app sharing config.toml (hot-reload)
+└── docs/screenshots/               # Showcase screenshots rendered by `urnav-ui --snapshot-dir`
 ```
 
 ## Installation & Quickstart

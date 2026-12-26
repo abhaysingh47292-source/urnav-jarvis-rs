@@ -187,15 +187,23 @@ fn parse_web_shortcut(lower: &str) -> Option<BypassAction> {
         ("spotify web", "Spotify Web", "https://open.spotify.com"),
     ];
 
-    // Instant "play <song/video> on youtube/yt" -> opens & plays the FIRST real video!
+    // Instant "play <song/video>" (with or without "on youtube" / "on yt") -> opens & plays the FIRST real track!
     if let Some(rest) = lower.strip_prefix("play ") {
-        for suffix in [" on youtube", " on yt"] {
-            if let Some(q) = rest.strip_suffix(suffix) {
-                let query = q.trim();
-                if !query.is_empty() {
-                    return Some(BypassAction::PlayYoutube { query: query.to_string() });
-                }
-            }
+        let stripped = rest
+            .strip_suffix(" on youtube music")
+            .or_else(|| rest.strip_suffix(" on yt music"))
+            .or_else(|| rest.strip_suffix(" on youtube"))
+            .or_else(|| rest.strip_suffix(" on yt"))
+            .unwrap_or(rest)
+            .trim()
+            .trim_matches('"')
+            .trim_matches('\'');
+        let is_media_keyword = matches!(
+            stripped,
+            "" | "music" | "pause" | "song" | "track" | "audio" | "media" | "next" | "prev" | "previous"
+        );
+        if !is_media_keyword && stripped.split_whitespace().count() <= 8 {
+            return Some(BypassAction::PlayYoutube { query: stripped.to_string() });
         }
     }
 
@@ -690,6 +698,12 @@ mod tests {
             parse("play cornfield chase on youtube"),
             Some(BypassAction::PlayYoutube { query: "cornfield chase".into() })
         );
+        assert_eq!(
+            parse("play blinding lights"),
+            Some(BypassAction::PlayYoutube { query: "blinding lights".into() })
+        );
+        assert_eq!(parse("play"), Some(BypassAction::MediaPlay));
+        assert_eq!(parse("play pause"), Some(BypassAction::MediaPlayPause));
     }
 
     #[test]
