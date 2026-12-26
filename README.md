@@ -104,14 +104,16 @@ Uninstall cleanly with `./scripts/uninstall-linux.sh` (add `--purge` to remove `
 ### Windows 11 (x86_64)
 
 ```powershell
-# Build & run tests (requires Visual Studio Build Tools C++ workload + Rust stable MSVC)
-cargo test --workspace --lib
-cargo build --release -p urnav-ui -p urnav-config
-
-# Install to %LOCALAPPDATA%\UrnavJarvis\bin, Start Menu + Desktop shortcuts & HKCU Run autostart
+# One-command setup: builds release binaries (if missing), stops any running urnav-ui,
+# installs to %LOCALAPPDATA%\UrnavJarvis\bin, creates Start Menu + Desktop shortcuts,
+# registers HKCU Run autostart, and launches urnav-ui.exe silently
 pwsh scripts/install-windows.ps1
 
-# Or build the optional MSI installer (requires WiX v4+)
+# Pass -Build to force a fresh release rebuild
+pwsh scripts/install-windows.ps1 -Build
+
+# Optional: run tests or build the MSI installer (requires WiX v4+)
+cargo test --workspace --lib
 pwsh packaging/windows/build-msi.ps1
 ```
 

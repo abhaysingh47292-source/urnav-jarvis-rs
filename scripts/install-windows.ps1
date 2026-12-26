@@ -7,10 +7,17 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $UiSrc = Join-Path $RepoRoot "target\release\urnav-ui.exe"
 $CfgSrc = Join-Path $RepoRoot "target\release\urnav-config.exe"
 
+# Stop any running urnav-ui instance so overwriting the binary never hits os error 5
+Stop-Process -Name "urnav-ui" -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 300
+
 if ($Build -or !(Test-Path $UiSrc) -or !(Test-Path $CfgSrc)) {
     Push-Location $RepoRoot
     try {
         cargo build --release --package urnav-ui --package urnav-config
+        if ($LASTEXITCODE -ne 0) {
+            throw "cargo build failed with exit code $LASTEXITCODE"
+        }
     } finally {
         Pop-Location
     }
@@ -46,4 +53,7 @@ New-Shortcut (Join-Path $DesktopDir "Urnav Jarvis.lnk") $UiDst "" "Launch Urnav 
 # Register autostart cleanly via HKCU Run (no Admin required)
 Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" -Name "UrnavJarvis" -Value "`"$UiDst`""
 
-Write-Host "Installed Urnav Jarvis to $BinDir, added Start Menu + Desktop shortcuts, and enabled login autostart."
+# Launch silently so everything works immediately with no extra steps
+Start-Process $UiDst -WorkingDirectory $BinDir
+
+Write-Host "Installed Urnav Jarvis to $BinDir, added Start Menu + Desktop shortcuts, enabled login autostart, and launched urnav-ui.exe."

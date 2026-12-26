@@ -2,15 +2,15 @@
 //! - Borderless, always-on-top, non-taskbar, non-focus-stealing styles
 //!   (`WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE`)
 //! - Own-window capture exclusion (`SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE)`)
-//! - Real DWM Acrylic/Mica backdrop + rounded corners + `SetWindowCompositionAttribute` fallback
+//! - Transparent DWM surface (`DWMSBT_NONE` + `DWMWCP_DONOTROUND`) so Windows 11
+//!   draws no boxy glass slab or shadow frame behind the WGSL SDF pill
 //! - Zero-stutter `WM_NCHITTEST` (`HTTRANSPARENT` outside active pill rect) + dynamic
-//!   `WS_EX_TRANSPARENT` toggle + cursor hit polling so hover expand (80ms) and leave
-//!   collapse (180ms) work across ALL desktop processes with zero bounce
+//!   `WS_EX_TRANSPARENT | WS_EX_LAYERED` toggle + cursor hit polling so hover expand
+//!   (80ms) and leave collapse (180ms) work across ALL desktop processes with zero bounce
 //! - Global `Alt+Space` activation hotkey (`RegisterHotKey` / `WM_HOTKEY`)
 
 #![cfg(target_os = "windows")]
 
-use std::ffi::CStr;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 
@@ -22,6 +22,7 @@ const GWLP_WNDPROC: i32 = -4;
 const WS_EX_TOPMOST: isize = 0x0000_0008;
 const WS_EX_TRANSPARENT: isize = 0x0000_0020;
 const WS_EX_TOOLWINDOW: isize = 0x0000_0080;
+const WS_EX_LAYERED: isize = 0x0008_0000;
 const WS_EX_NOACTIVATE: isize = 0x0800_0000;
 const WDA_EXCLUDEFROMCAPTURE: u32 = 0x0000_0011;
 const WM_NCHITTEST: u32 = 0x0084;
@@ -45,29 +46,6 @@ struct Point {
     y: i32,
 }
 
-#[repr(C)]
-struct Margins {
-    cx_left_width: i32,
-    cx_right_width: i32,
-    cy_top_height: i32,
-    cy_bottom_height: i32,
-}
-
-#[repr(C)]
-struct AccentPolicy {
-    accent_state: u32,
-    accent_flags: u32,
-    gradient_color: u32,
-    animation_id: u32,
-}
-
-#[repr(C)]
-struct WindowCompositionAttribData {
-    attrib: u32,
-    pv_data: *mut core::ffi::c_void,
-    cb_data: usize,
-}
-
 #[link(name = "user32")]
 unsafe extern "system" {
     fn GetWindowLongPtrW(hwnd: isize, index: i32) -> isize;
@@ -89,13 +67,6 @@ unsafe extern "system" {
         val: *const core::ffi::c_void,
         cb: u32,
     ) -> i32;
-    fn DwmExtendFrameIntoClientArea(hwnd: isize, margins: *const Margins) -> i32;
-}
-
-#[link(name = "kernel32")]
-unsafe extern "system" {
-    fn GetModuleHandleW(name: *const u16) -> isize;
-    fn GetProcAddress(module: isize, proc_name: *const u8) -> *const core::ffi::c_void;
 }
 
 static PREV_WNDPROC: AtomicIsize = AtomicIsize::new(0);
@@ -154,21 +125,11 @@ impl Win32OverlayController {
             // 2. Own-window capture exclusion so Vision captures never see Urnav itself
             let _ = SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE);
 
-            // 3. Extend glass frame + DWM Acrylic backdrop + rounded corners
-            let margins = Margins {
-                cx_left_width: -1,
-                cx_right_width: -1,
-                cy_top_height: -1,
-                cy_bottom_height: -1,
-            };
-            let _ = DwmExtendFrameIntoClientArea(hwnd, &margins);
-            let backdrop_acrylic: u32 = 3; // DWMSBT_TRANSIENTWINDOW
-            let corner_round: u32 = 2; // DWMWCP_ROUND
-            let dwm_res = DwmSetWindowAttribute(hwnd, 38, (&backdrop_acrylic as *const u32).cast(), 4);
-            let _ = DwmSetWindowAttribute(hwnd, 33, (&corner_round as *const u32).cast(), 4);
-            if dwm_res != 0 {
-                apply_acrylic_fallback(hwnd);
-            }
+            // 3. Disable DWM backdrop slab and rounded frame behind the SDF pill
+            let backdrop_none: u32 = 1; // DWMSBT_NONE
+            let corner_none: u32 = 1; // DWMWCP_DONOTROUND
+            let _ = DwmSetWindowAttribute(hwnd, 38, (&backdrop_none as *const u32).cast(), 4);
+            let _ = DwmSetWindowAttribute(hwnd, 33, (&corner_none as *const u32).cast(), 4);
 
             // 4. Subclass for WM_NCHITTEST pass-through + Alt+Space global hotkey
             let prev = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, overlay_wndproc as *const () as usize as isize);
@@ -192,7 +153,7 @@ impl Win32OverlayController {
     }
 
     /// Updates the active hit rect (physical client px), toggles cross-process click-through
-    /// (`WS_EX_TRANSPARENT`) & focusability (`WS_EX_NOACTIVATE`), and returns whether the live
+    /// (`WS_EX_TRANSPARENT | WS_EX_LAYERED`) & focusability (`WS_EX_NOACTIVATE`), and returns whether the live
     /// OS cursor is currently inside the active pill/panel rect (for smooth zero-stutter hover).
     pub fn sync_frame(&mut self, rect_px: [i32; 4], want_focusable: bool) -> bool {
         if let Ok(mut g) = HIT_RECT_PX.lock() {
@@ -209,9 +170,9 @@ impl Win32OverlayController {
             unsafe {
                 let mut ex = GetWindowLongPtrW(self.hwnd, GWL_EXSTYLE);
                 if want_transparent {
-                    ex |= WS_EX_TRANSPARENT;
+                    ex |= WS_EX_TRANSPARENT | WS_EX_LAYERED;
                 } else {
-                    ex &= !WS_EX_TRANSPARENT;
+                    ex &= !(WS_EX_TRANSPARENT | WS_EX_LAYERED);
                 }
                 if want_noactivate {
                     ex |= WS_EX_NOACTIVATE;
@@ -240,33 +201,4 @@ impl Drop for Win32OverlayController {
             }
         }
     }
-}
-
-/// Applies Windows 10/11 undocumented `SetWindowCompositionAttribute(ACCENT_ENABLE_ACRYLICBLURBEHIND)`
-/// when `DWMWA_SYSTEMBACKDROP_TYPE` isn't supported.
-unsafe fn apply_acrylic_fallback(hwnd: isize) {
-    type SetWcaFn = unsafe extern "system" fn(isize, *mut WindowCompositionAttribData) -> i32;
-    let user32: Vec<u16> = "user32.dll\0".encode_utf16().collect();
-    let hmod = unsafe { GetModuleHandleW(user32.as_ptr()) };
-    if hmod == 0 {
-        return;
-    }
-    let name: &CStr = c"SetWindowCompositionAttribute";
-    let fp = unsafe { GetProcAddress(hmod, name.as_ptr().cast()) };
-    if fp.is_null() {
-        return;
-    }
-    let set_wca: SetWcaFn = unsafe { core::mem::transmute(fp) };
-    let mut policy = AccentPolicy {
-        accent_state: 4, // ACCENT_ENABLE_ACRYLICBLURBEHIND
-        accent_flags: 2,
-        gradient_color: 0x6612_1820, // subtle translucent dark obsidian tint (AABBGGRR)
-        animation_id: 0,
-    };
-    let mut data = WindowCompositionAttribData {
-        attrib: 19, // WCA_ACCENT_POLICY
-        pv_data: (&mut policy as *mut AccentPolicy).cast(),
-        cb_data: core::mem::size_of::<AccentPolicy>(),
-    };
-    let _ = unsafe { set_wca(hwnd, &mut data) };
 }

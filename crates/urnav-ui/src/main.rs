@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 //! Urnav Jarvis v2 — Dynamic Island Bar executable.
 //! Launches:
 //! - Embedded loopback Freefall v1 WebSocket brain (with automatic port fallback!)
@@ -369,6 +370,11 @@ impl ApplicationHandler for LiveWindowApp {
             attrs = WindowAttributesExtWayland::with_name(attrs, "urnav-jarvis", "urnav-jarvis");
             attrs = WindowAttributesExtX11::with_name(attrs, "urnav-jarvis", "urnav-jarvis");
         }
+        #[cfg(target_os = "windows")]
+        {
+            use winit::platform::windows::WindowAttributesExtWindows;
+            attrs = WindowAttributesExtWindows::with_drag_and_drop(attrs, false);
+        }
         let window = Arc::new(event_loop.create_window(attrs).expect("create overlay window"));
         let monitor = window
             .available_monitors()
@@ -405,6 +411,8 @@ impl ApplicationHandler for LiveWindowApp {
         let format = caps.formats.iter().copied().find(|f| !f.is_srgb()).unwrap_or(caps.formats[0]);
         let alpha_mode = if caps.alpha_modes.contains(&wgpu::CompositeAlphaMode::PreMultiplied) {
             wgpu::CompositeAlphaMode::PreMultiplied
+        } else if caps.alpha_modes.contains(&wgpu::CompositeAlphaMode::PostMultiplied) {
+            wgpu::CompositeAlphaMode::PostMultiplied
         } else {
             caps.alpha_modes[0]
         };
